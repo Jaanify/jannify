@@ -1,4 +1,5 @@
 import "./globals.css";
+import AnalyticsTracker from "../components/analytics-tracker";
 import SiteInteractions from "../components/site-interactions";
 import SiteModal from "../components/site-modal";
 
@@ -30,6 +31,7 @@ export default function RootLayout({ children }) {
       </head>
       <body>
         {children}
+        <AnalyticsTracker />
         <SiteModal />
         <SiteInteractions />
       </body>

@@ -1,4 +1,4 @@
-import { contactEmails } from "../../../data/contact";
+import { createContactQuery, getAllSiteContent } from "../../../lib/data-service";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const fieldLimits = {
@@ -42,56 +42,47 @@ export async function POST(request) {
     );
   }
 
+  // Always persist the query in the Admin Panel database
+  createContactQuery(submission);
+
+  // Optionally forward via Resend if configured
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.CONTACT_FROM_EMAIL;
-  if (!apiKey || !from) {
-    return Response.json(
-      {
-        error:
-          "The contact form is temporarily unavailable. Please email linksay01@yahoo.com or Info@jaanify.com.",
-      },
-      { status: 503 },
-    );
+  if (apiKey && from) {
+    const content = getAllSiteContent();
+    const recipients =
+      content.contactSettings?.emails?.length > 0
+        ? content.contactSettings.emails
+        : ["linksay01@yahoo.com", "Info@jaanify.com"];
+
+    try {
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from,
+          to: recipients,
+          reply_to: submission.email,
+          subject: `Jaanify contact form: ${submission.fullName}`,
+          text: [
+            `Username: ${submission.username}`,
+            `Full name: ${submission.fullName}`,
+            `Email: ${submission.email}`,
+            "",
+            "Message:",
+            submission.message,
+          ].join("\n"),
+        }),
+      });
+    } catch (error) {
+      console.error("Optional Resend forwarding failed; query saved in DB:", error);
+    }
   }
 
-  let emailResponse;
-  try {
-    emailResponse = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: contactEmails,
-        reply_to: submission.email,
-        subject: `Jaanify contact form: ${submission.fullName}`,
-        text: [
-          `Username: ${submission.username}`,
-          `Full name: ${submission.fullName}`,
-          `Email: ${submission.email}`,
-          "",
-          "Message:",
-          submission.message,
-        ].join("\n"),
-      }),
-    });
-  } catch (error) {
-    console.error("Could not reach Resend for contact email", error);
-    return Response.json(
-      { error: "We couldn’t send your message right now. Please try again shortly." },
-      { status: 502 },
-    );
-  }
-
-  if (!emailResponse.ok) {
-    console.error("Resend contact email failed", emailResponse.status);
-    return Response.json(
-      { error: "We couldn’t send your message right now. Please try again shortly." },
-      { status: 502 },
-    );
-  }
-
-  return Response.json({ message: "Thanks for reaching out. Your message has been received." });
+  return Response.json({
+    message: "Thanks for reaching out. Your message has been received.",
+  });
 }

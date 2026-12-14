@@ -1,18 +1,17 @@
+import Link from "next/link";
 import BrandLink from "./brand-link";
 
-const navigationLinks = [
+const sectionLinks = [
   ["home", "Home"],
   ["about", "About"],
   ["features", "Features"],
   ["premium", "Premium"],
   ["faq", "FAQ"],
-  ["contact", "Contact"],
 ];
 
 export default function SiteHeader({ isBlog = false, isSubpage = false }) {
-  const sectionHref = (id) =>
-    isBlog || (isSubpage && id !== "contact") ? `/#${id}` : `#${id}`;
   const isHomepage = !isBlog && !isSubpage;
+  const subpageHref = (id) => (id === "home" ? "/" : `/#${id}`);
 
   return (
     <header className="top band">
@@ -29,23 +28,31 @@ export default function SiteHeader({ isBlog = false, isSubpage = false }) {
           <span />
         </button>
         <nav className="nav" id="nav" aria-label="Main">
-          {navigationLinks.map(([id, label]) => (
-            <a
-              className="l"
-              href={sectionHref(id)}
-              {...(isHomepage && { "data-go": id })}
-              key={id}
-            >
-              {label}
-            </a>
-          ))}
-          <a
+          {sectionLinks.map(([id, label]) =>
+            isHomepage ? (
+              <a className="l" href={`#${id}`} data-go={id} key={id}>
+                {label}
+              </a>
+            ) : (
+              <Link className="l" href={subpageHref(id)} key={id}>
+                {label}
+              </Link>
+            ),
+          )}
+          <Link
+            className={`l${isSubpage ? " on" : ""}`}
+            href="/contact-us"
+            aria-current={isSubpage ? "page" : undefined}
+          >
+            Contact Us
+          </Link>
+          <Link
             className={`l${isBlog ? " on" : ""}`}
             href="/blog"
             aria-current={isBlog ? "page" : undefined}
           >
             Blog
-          </a>
+          </Link>
           <button className="btn pri sm" type="button" data-modal="download">
             Download App
           </button>

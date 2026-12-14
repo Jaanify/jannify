@@ -1,3 +1,4 @@
+import Link from "next/link";
 import BrandLink from "./brand-link";
 import { contactEmails } from "../data/contact";
 
@@ -9,8 +10,14 @@ const quickLinks = [
   ["faq", "FAQ"],
 ];
 
-export default function SiteFooter({ isBlog = false, isSubpage = false }) {
-  const sectionHref = (id) => (isBlog || isSubpage ? `/#${id}` : `#${id}`);
+export default function SiteFooter({
+  isBlog = false,
+  isSubpage = false,
+  emails = contactEmails,
+}) {
+  const isHomepage = !isBlog && !isSubpage;
+  const subpageHref = (id) => (id === "home" ? "/" : `/#${id}`);
+  const activeEmails = Array.isArray(emails) && emails.length > 0 ? emails : contactEmails;
 
   return (
     <footer className="band">
@@ -54,14 +61,18 @@ export default function SiteFooter({ isBlog = false, isSubpage = false }) {
             <ul>
               {quickLinks.map(([id, label]) => (
                 <li key={id}>
-                  <a
-                    href={sectionHref(id)}
-                    {...(!isBlog && { "data-go": id })}
-                  >
-                    {label}
-                  </a>
+                  {isHomepage ? (
+                    <a href={`#${id}`} data-go={id}>
+                      {label}
+                    </a>
+                  ) : (
+                    <Link href={subpageHref(id)}>{label}</Link>
+                  )}
                 </li>
               ))}
+              <li>
+                <Link href="/blog">Blog</Link>
+              </li>
             </ul>
           </div>
           <div>
@@ -82,18 +93,17 @@ export default function SiteFooter({ isBlog = false, isSubpage = false }) {
           <div>
             <h4>Contact</h4>
             <ul>
-              {contactEmails.map((email) => (
+              {activeEmails.map((email) => (
                 <li key={email}>
                   <a href={`mailto:${email}`}>{email}</a>
                 </li>
               ))}
-              <li><a href="/contact">Contact form</a></li>
+              <li><Link href="/contact-us">Contact Us</Link></li>
             </ul>
           </div>
         </div>
         <div className="copy">
           <span>&copy; {new Date().getFullYear()} Jaanify. All rights reserved.</span>
-          <span>Features shown are planned and may change before launch.</span>
           <span>
             Designed and developed by{" "}
             <a href="https://www.premiumdevelopers.co/" target="_blank" rel="noreferrer">

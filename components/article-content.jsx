@@ -1,18 +1,19 @@
 import Image from "next/image";
+import { resolveBlogImageSrc } from "../lib/blog-utils";
 
 function ArticleImage({ image, alt, caption }) {
   return (
     <figure className="article-inline-figure">
       <div className="article-inline-image">
         <Image
-          src={`/images/blog/${image}`}
-          alt={alt}
+          src={resolveBlogImageSrc(image)}
+          alt={alt || ""}
           fill
           sizes="(max-width: 760px) 100vw, 760px"
           unoptimized
         />
       </div>
-      <figcaption>{caption}</figcaption>
+      {caption && <figcaption>{caption}</figcaption>}
     </figure>
   );
 }

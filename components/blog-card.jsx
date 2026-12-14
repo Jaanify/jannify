@@ -1,9 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
-import { blogAuthors, formatArticleDate } from "../data/blogs";
+import { blogAuthors } from "../data/blogs";
+import { formatArticleDate, resolveBlogImageSrc } from "../lib/blog-utils";
 
 export default function BlogCard({ post, featured = false }) {
-  const author = blogAuthors[post.author];
+  const fallbackAuthor = blogAuthors[post.author] || blogAuthors.maya;
+  const authorName = post.authorName || fallbackAuthor.name;
+  const authorInitials = post.authorInitials || fallbackAuthor.initials;
 
   return (
     <article className={`blog-card${featured ? " blog-card-featured" : ""}`}>
@@ -13,7 +16,7 @@ export default function BlogCard({ post, featured = false }) {
         aria-label={`Read ${post.title}`}
       >
         <Image
-          src={`/images/blog/${post.image}`}
+          src={resolveBlogImageSrc(post.image)}
           alt={post.imageAlt}
           fill
           sizes={
@@ -37,10 +40,10 @@ export default function BlogCard({ post, featured = false }) {
         <div className="blog-card-bottom">
           <div className="blog-author">
             <span className="blog-avatar" aria-hidden="true">
-              {author.initials}
+              {authorInitials}
             </span>
             <span>
-              <strong>{author.name}</strong>
+              <strong>{authorName}</strong>
               <time dateTime={post.date}>{formatArticleDate(post.date)}</time>
             </span>
           </div>

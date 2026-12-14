@@ -3,7 +3,9 @@ import BlogCard from "../../components/blog-card";
 import BlogListingControls from "../../components/blog-listing-controls";
 import SiteFooter from "../../components/site-footer";
 import SiteHeader from "../../components/site-header";
-import { blogAuthors, blogCategories, blogPosts } from "../../data/blogs";
+import { getAllSiteContent, getPublishedBlogs } from "../../lib/data-service";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "The Jaanify Journal | Stories for Feeling Closer",
@@ -19,16 +21,17 @@ export const metadata = {
   },
 };
 
-const featuredPost = blogPosts.find((post) => post.featured);
-const popularPosts = blogPosts.filter((post) => post.popular).slice(0, 3);
-const latestPosts = blogPosts
-  .filter((post) => post.slug !== featuredPost.slug)
-  .map((post) => ({
-    ...post,
-    authorName: blogAuthors[post.author].name,
-  }));
-
 export default function BlogIndexPage() {
+  const posts = getPublishedBlogs();
+  const { contactSettings } = getAllSiteContent();
+  const categories = ["All stories", ...new Set(posts.map((post) => post.category))];
+
+  const featuredPost = posts.find((post) => post.featured) || posts[0] || null;
+  const popularPosts = posts.filter((post) => post.popular).slice(0, 3);
+  const latestPosts = featuredPost
+    ? posts.filter((post) => post.slug !== featuredPost.slug)
+    : posts;
+
   return (
     <div className="site blog-site">
       <SiteHeader isBlog />
@@ -82,7 +85,7 @@ export default function BlogIndexPage() {
           </div>
           <div className="wrap blog-topics">
             <span>Explore a feeling</span>
-            {blogCategories.slice(1, 5).map((category) => (
+            {categories.slice(1, 5).map((category) => (
               <a
                 href={`/blog?category=${encodeURIComponent(category)}`}
                 key={category}
@@ -93,57 +96,58 @@ export default function BlogIndexPage() {
           </div>
         </section>
 
-        <section className="blog-featured-section band">
-          <div className="wrap">
-            <div className="blog-section-topline">
-              <div>
-                <span className="eyebrow">A story to start with</span>
-                <h2>Chosen with care</h2>
-              </div>
-              <p>Thoughtful reads for every kind of close connection.</p>
-            </div>
-            <div className="blog-featured-layout">
-              <BlogCard post={featuredPost} featured />
-              <aside className="blog-popular" aria-labelledby="popular-stories">
-                <div className="blog-popular-heading">
-                  <span className="blog-popular-spark" aria-hidden="true">
-                    ✳
-                  </span>
-                  <div>
-                    <span className="eyebrow">Reader favourites</span>
-                    <h2 id="popular-stories">Worth a little time</h2>
-                  </div>
+        {featuredPost && (
+          <section className="blog-featured-section band">
+            <div className="wrap">
+              <div className="blog-section-topline">
+                <div>
+                  <span className="eyebrow">A story to start with</span>
+                  <h2>Chosen with care</h2>
                 </div>
-                <ol className="blog-popular-list">
-                  {popularPosts.map((post, index) => (
-                    <li key={post.slug}>
-                      <span className="blog-popular-number">
-                        {String(index + 1).padStart(2, "0")}
+                <p>Thoughtful reads for every kind of close connection.</p>
+              </div>
+              <div className="blog-featured-layout">
+                <BlogCard post={featuredPost} featured />
+                {popularPosts.length > 0 && (
+                  <aside className="blog-popular" aria-labelledby="popular-stories">
+                    <div className="blog-popular-heading">
+                      <span className="blog-popular-spark" aria-hidden="true">
+                        ✳
                       </span>
                       <div>
-                        <Link href={`/blog/${post.slug}`}>{post.title}</Link>
-                        <span>
-                          {post.category} <i aria-hidden="true">·</i>{" "}
-                          {post.readTime} min read
-                        </span>
+                        <span className="eyebrow">Reader favourites</span>
+                        <h2 id="popular-stories">Worth a little time</h2>
                       </div>
-                    </li>
-                  ))}
-                </ol>
-                <div className="blog-popular-footer">
-                  <span>Good ideas are better when shared.</span>
-                  <span aria-hidden="true">♡</span>
-                </div>
-              </aside>
+                    </div>
+                    <ol className="blog-popular-list">
+                      {popularPosts.map((post, index) => (
+                        <li key={post.slug}>
+                          <span className="blog-popular-number">
+                            {String(index + 1).padStart(2, "0")}
+                          </span>
+                          <div>
+                            <Link href={`/blog/${post.slug}`}>{post.title}</Link>
+                            <span>
+                              {post.category} <i aria-hidden="true">·</i>{" "}
+                              {post.readTime} min read
+                            </span>
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+                    <div className="blog-popular-footer">
+                      <span>Good ideas are better when shared.</span>
+                      <span aria-hidden="true">♡</span>
+                    </div>
+                  </aside>
+                )}
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        )}
 
         <div className="wrap">
-          <BlogListingControls
-            posts={latestPosts}
-            categories={blogCategories}
-          />
+          <BlogListingControls posts={latestPosts} categories={categories} />
         </div>
 
         <section className="blog-invitation band">
@@ -165,7 +169,7 @@ export default function BlogIndexPage() {
           </div>
         </section>
       </main>
-      <SiteFooter isBlog />
+      <SiteFooter isBlog emails={contactSettings.emails} />
     </div>
   );
 }

@@ -7,34 +7,29 @@ import RelatedPosts from "../../../components/related-posts";
 import ShareLinks from "../../../components/share-links";
 import SiteFooter from "../../../components/site-footer";
 import SiteHeader from "../../../components/site-header";
+import { formatArticleDate, resolveBlogImageSrc } from "../../../lib/blog-utils";
 import {
-  blogAuthors,
-  blogPosts,
-  formatArticleDate,
-  getBlogPost,
-  getRelatedPosts,
-} from "../../../data/blogs";
+  getAllSiteContent,
+  getPublishedBlogBySlug,
+  getPublishedBlogs,
+  getRelatedPublishedBlogs,
+} from "../../../lib/data-service";
 
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return blogPosts.map((post) => ({ slug: post.slug }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = getPublishedBlogBySlug(slug);
   if (!post) return {};
 
-  const author = blogAuthors[post.author];
-  const image = `/images/blog/${post.image}`;
+  const image = resolveBlogImageSrc(post.image);
   const articleUrl = `/blog/${post.slug}`;
 
   return {
     title: post.seoTitle,
     description: post.seoDescription,
     keywords: post.tags,
-    authors: [{ name: author.name }],
+    authors: [{ name: post.authorName }],
     alternates: { canonical: articleUrl },
     openGraph: {
       title: post.seoTitle,
@@ -42,7 +37,7 @@ export async function generateMetadata({ params }) {
       type: "article",
       url: articleUrl,
       publishedTime: `${post.date}T09:00:00Z`,
-      authors: [author.name],
+      authors: [post.authorName],
       tags: post.tags,
       images: [{ url: image, width: 1200, height: 760, alt: post.imageAlt }],
     },
@@ -55,13 +50,14 @@ export async function generateMetadata({ params }) {
   };
 }
 
-function ArticleNavigation({ currentPost }) {
-  const currentIndex = blogPosts.findIndex(
+function ArticleNavigation({ currentPost, allPosts }) {
+  if (allPosts.length <= 1) return null;
+  const currentIndex = allPosts.findIndex(
     (post) => post.slug === currentPost.slug,
   );
-  const previousPost = blogPosts[(currentIndex + 1) % blogPosts.length];
+  const previousPost = allPosts[(currentIndex + 1) % allPosts.length];
   const nextPost =
-    blogPosts[(currentIndex - 1 + blogPosts.length) % blogPosts.length];
+    allPosts[(currentIndex - 1 + allPosts.length) % allPosts.length];
 
   return (
     <nav className="article-neighbours wrap" aria-label="More stories">
@@ -83,22 +79,24 @@ function ArticleNavigation({ currentPost }) {
   );
 }
 
-function ArticleStructuredData({ post, author }) {
+function ArticleStructuredData({ post }) {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   const absoluteUrl = (pathname) =>
-    siteUrl ? new URL(pathname, siteUrl).toString() : pathname;
+    siteUrl && !pathname.startsWith("http")
+      ? new URL(pathname, siteUrl).toString()
+      : pathname;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Article",
     headline: post.title,
     description: post.seoDescription,
-    image: absoluteUrl(`/images/blog/${post.image}`),
+    image: absoluteUrl(resolveBlogImageSrc(post.image)),
     datePublished: `${post.date}T09:00:00Z`,
     dateModified: `${post.date}T09:00:00Z`,
     author: {
       "@type": "Person",
-      name: author.name,
-      jobTitle: author.role,
+      name: post.authorName,
+      jobTitle: post.authorRole,
     },
     publisher: {
       "@type": "Organization",
@@ -110,7 +108,7 @@ function ArticleStructuredData({ post, author }) {
     },
     mainEntityOfPage: absoluteUrl(`/blog/${post.slug}`),
     articleSection: post.category,
-    keywords: post.tags.join(", "),
+    keywords: (post.tags || []).join(", "),
     timeRequired: `PT${post.readTime}M`,
   };
 
@@ -126,15 +124,16 @@ function ArticleStructuredData({ post, author }) {
 
 export default async function BlogArticlePage({ params }) {
   const { slug } = await params;
-  const post = getBlogPost(slug);
+  const post = getPublishedBlogBySlug(slug);
   if (!post) notFound();
 
-  const author = blogAuthors[post.author];
-  const relatedPosts = getRelatedPosts(post);
+  const allPosts = getPublishedBlogs();
+  const relatedPosts = getRelatedPublishedBlogs(post);
+  const { contactSettings } = getAllSiteContent();
 
   return (
     <div className="site blog-site">
-      <ArticleStructuredData post={post} author={author} />
+      <ArticleStructuredData post={post} />
       <SiteHeader isBlog />
       <main>
         <div className="article-top band" id="article-top">
@@ -157,11 +156,11 @@ export default async function BlogArticlePage({ params }) {
               <p className="article-deck">{post.description}</p>
               <div className="article-byline">
                 <span className="blog-avatar blog-avatar-large" aria-hidden="true">
-                  {author.initials}
+                  {post.authorInitials}
                 </span>
                 <span className="article-author-name">
-                  <strong>{author.name}</strong>
-                  <span>{author.role}</span>
+                  <strong>{post.authorName}</strong>
+                  <span>{post.authorRole}</span>
                 </span>
                 <span className="article-byline-divider" aria-hidden="true" />
                 <time dateTime={post.date}>{formatArticleDate(post.date)}</time>
@@ -171,7 +170,7 @@ export default async function BlogArticlePage({ params }) {
             </div>
             <figure className="article-cover">
               <Image
-                src={`/images/blog/${post.image}`}
+                src={resolveBlogImageSrc(post.image)}
                 alt={post.imageAlt}
                 fill
                 priority
@@ -192,17 +191,19 @@ export default async function BlogArticlePage({ params }) {
           <ArticleTableOfContents sections={post.sections} />
           <div className="article-reading-column">
             <ArticleContent post={post} />
-            <div className="article-tags" aria-label="Topics">
-              <span>Filed under</span>
-              {post.tags.map((tag) => (
-                <Link
-                  href={`/blog?search=${encodeURIComponent(tag)}`}
-                  key={tag}
-                >
-                  {tag}
-                </Link>
-              ))}
-            </div>
+            {(post.tags || []).length > 0 && (
+              <div className="article-tags" aria-label="Topics">
+                <span>Filed under</span>
+                {post.tags.map((tag) => (
+                  <Link
+                    href={`/blog?search=${encodeURIComponent(tag)}`}
+                    key={tag}
+                  >
+                    {tag}
+                  </Link>
+                ))}
+              </div>
+            )}
             <ShareLinks title={post.title} />
           </div>
         </div>
@@ -226,10 +227,10 @@ export default async function BlogArticlePage({ params }) {
           </div>
         </section>
 
-        <RelatedPosts posts={relatedPosts} />
-        <ArticleNavigation currentPost={post} />
+        {relatedPosts.length > 0 && <RelatedPosts posts={relatedPosts} />}
+        <ArticleNavigation currentPost={post} allPosts={allPosts} />
       </main>
-      <SiteFooter isBlog />
+      <SiteFooter isBlog emails={contactSettings.emails} />
     </div>
   );
 }

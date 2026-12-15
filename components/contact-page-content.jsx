@@ -6,8 +6,8 @@ import { getAllSiteContent } from "../lib/data-service";
 /**
  * Shared layout and content for the Contact Us page, driven by CMS site content.
  */
-export default function ContactPageContent({ idPrefix = "contact-us-page" }) {
-  const { contactSettings } = getAllSiteContent();
+export default async function ContactPageContent({ idPrefix = "contact-us-page" }) {
+  const { contactSettings } = await getAllSiteContent();
   const emails = contactSettings.emails || [];
 
   return (

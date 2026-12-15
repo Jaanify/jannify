@@ -1,7 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
-import { requireAdminApi } from "../../../lib/auth";
-import { slugifyText } from "../../../lib/blog-utils";
+import { requireAdminApi } from "../../../../lib/auth";
+import { slugifyText } from "../../../../lib/blog-utils";
+import {
+  getSupabaseAdmin,
+  getSupabaseStorageBucket,
+  hasSupabaseServiceConfig,
+} from "../../../../lib/supabase-server";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 const ALLOWED_TYPES = new Map([
@@ -46,6 +51,37 @@ export async function POST(request) {
   const buffer = Buffer.from(await file.arrayBuffer());
   const originalBase = path.basename(file.name || "image", path.extname(file.name || ""));
   const safeName = `${Date.now()}-${slugifyText(originalBase) || "upload"}.${ext}`;
+
+  // Preferred (production/Vercel): Supabase Storage — persistent object
+  // storage. Falls back to the local filesystem only when the server-only
+  // SUPABASE_SERVICE_ROLE_KEY is not configured (local development).
+  if (hasSupabaseServiceConfig()) {
+    try {
+      const supabase = getSupabaseAdmin();
+      const bucket = getSupabaseStorageBucket();
+      const storagePath = `blog/${safeName}`;
+      const { error: uploadError } = await supabase.storage
+        .from(bucket)
+        .upload(storagePath, buffer, {
+          contentType: file.type,
+          upsert: false,
+        });
+      if (uploadError) throw uploadError;
+      const { data } = supabase.storage.from(bucket).getPublicUrl(storagePath);
+      return Response.json({
+        url: data.publicUrl,
+        filename: safeName,
+        storage: "supabase",
+      });
+    } catch (error) {
+      console.error("Supabase Storage upload failed:", error);
+      return Response.json(
+        { error: "Image upload failed. Please try again." },
+        { status: 502 },
+      );
+    }
+  }
+
   const uploadsDir = path.join(process.cwd(), "public", "uploads", "blog");
   fs.mkdirSync(uploadsDir, { recursive: true });
   fs.writeFileSync(path.join(uploadsDir, safeName), buffer);
@@ -53,5 +89,6 @@ export async function POST(request) {
   return Response.json({
     url: `/uploads/blog/${safeName}`,
     filename: safeName,
+    storage: "local",
   });
 }

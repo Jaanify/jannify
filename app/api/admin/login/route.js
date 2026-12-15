@@ -1,5 +1,5 @@
 import { cookies, headers } from "next/headers";
-import { getDb } from "../../../lib/db";
+import { getSupabaseAdmin } from "../../../../lib/supabase-admin";
 import {
   checkLoginRateLimit,
   clearFailedLogins,
@@ -8,8 +8,9 @@ import {
   recordFailedLogin,
   ROLE_PERMISSIONS,
   SESSION_COOKIE_NAME,
+  verifyDummyPassword,
   verifyPassword,
-} from "../../../lib/auth";
+} from "../../../../lib/auth";
 
 export async function POST(request) {
   let payload;
@@ -25,7 +26,7 @@ export async function POST(request) {
   const hdrs = await headers();
   const clientIp = hdrs.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const rateKey = `${clientIp}:${email}`;
-  const rateCheck = checkLoginRateLimit(rateKey);
+  const rateCheck = await checkLoginRateLimit(rateKey);
 
   if (!rateCheck.allowed) {
     return Response.json(
@@ -43,21 +44,30 @@ export async function POST(request) {
     );
   }
 
-  const db = getDb();
-  const user = db
-    .prepare("SELECT * FROM admin_users WHERE email = ?")
-    .get(email);
+  const { data: user, error } = await getSupabaseAdmin()
+    .from("admin_users")
+    .select("*")
+    .eq("email", email)
+    .maybeSingle();
+
+  if (error) {
+    return Response.json(
+      { error: "Login service unavailable." },
+      { status: 503 },
+    );
+  }
 
   if (!user || !user.is_active || !verifyPassword(password, user.password_hash)) {
-    recordFailedLogin(rateKey);
+    if (!user || !user.is_active) verifyDummyPassword(password);
+    await recordFailedLogin(rateKey);
     return Response.json(
       { error: "Invalid email or password." },
       { status: 401 },
     );
   }
 
-  clearFailedLogins(rateKey);
-  const { rawToken, expiresAt } = createSession(user.id);
+  await clearFailedLogins(rateKey);
+  const { rawToken, expiresAt } = await createSession(user.id);
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, rawToken, getSessionCookieOptions(expiresAt));

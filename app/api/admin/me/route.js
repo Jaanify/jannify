@@ -1,5 +1,5 @@
-import { getDb } from "../../../lib/db";
-import { hashPassword, requireAdminApi, verifyPassword } from "../../../lib/auth";
+import { getSupabaseAdmin } from "../../../../lib/supabase-admin";
+import { hashPassword, requireAdminApi, verifyPassword } from "../../../../lib/auth";
 
 export async function GET() {
   const { admin, errorResponse } = await requireAdminApi();
@@ -18,10 +18,15 @@ export async function PATCH(request) {
     return Response.json({ error: "Invalid payload." }, { status: 400 });
   }
 
-  const db = getDb();
-  const userRow = db
-    .prepare("SELECT * FROM admin_users WHERE id = ?")
-    .get(admin.id);
+  const supabase = getSupabaseAdmin();
+  const { data: userRow, error } = await supabase
+    .from("admin_users")
+    .select("*")
+    .eq("id", admin.id)
+    .maybeSingle();
+  if (error) {
+    return Response.json({ error: "Account not found." }, { status: 404 });
+  }
   if (!userRow) {
     return Response.json({ error: "Account not found." }, { status: 404 });
   }
@@ -31,10 +36,11 @@ export async function PATCH(request) {
     if (!cleanName) {
       return Response.json({ error: "Name cannot be empty." }, { status: 400 });
     }
-    db.prepare("UPDATE admin_users SET name = ? WHERE id = ?").run(
-      cleanName,
-      admin.id,
-    );
+    const { error: updErr } = await supabase
+      .from("admin_users")
+      .update({ name: cleanName })
+      .eq("id", admin.id);
+    if (updErr) return Response.json({ error: "Could not update name." }, { status: 400 });
   }
 
   if (payload?.newPassword) {
@@ -54,15 +60,19 @@ export async function PATCH(request) {
       );
     }
 
-    db.prepare("UPDATE admin_users SET password_hash = ? WHERE id = ?").run(
-      hashPassword(newPassword),
-      admin.id,
-    );
+    const { error: pwErr } = await supabase
+      .from("admin_users")
+      .update({ password_hash: hashPassword(newPassword) })
+      .eq("id", admin.id);
+    if (pwErr) return Response.json({ error: "Could not update password." }, { status: 400 });
   }
 
-  const updated = db
-    .prepare("SELECT id, name, email, role FROM admin_users WHERE id = ?")
-    .get(admin.id);
+  const { data: updated, error: selErr } = await supabase
+    .from("admin_users")
+    .select("id, name, email, role")
+    .eq("id", admin.id)
+    .single();
+  if (selErr) return Response.json({ error: "Could not reload user." }, { status: 500 });
 
   return Response.json({ user: updated });
 }

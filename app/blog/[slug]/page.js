@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const post = getPublishedBlogBySlug(slug);
+  const post = await getPublishedBlogBySlug(slug);
   if (!post) return {};
 
   const image = resolveBlogImageSrc(post.image);
@@ -124,12 +124,12 @@ function ArticleStructuredData({ post }) {
 
 export default async function BlogArticlePage({ params }) {
   const { slug } = await params;
-  const post = getPublishedBlogBySlug(slug);
+  const post = await getPublishedBlogBySlug(slug);
   if (!post) notFound();
 
-  const allPosts = getPublishedBlogs();
-  const relatedPosts = getRelatedPublishedBlogs(post);
-  const { contactSettings } = getAllSiteContent();
+  const allPosts = await getPublishedBlogs();
+  const relatedPosts = await getRelatedPublishedBlogs(post);
+  const { contactSettings } = await getAllSiteContent();
 
   return (
     <div className="site blog-site">

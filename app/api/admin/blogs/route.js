@@ -1,18 +1,18 @@
 import { revalidatePath } from "next/cache";
-import { requireAdminApi } from "../../../lib/auth";
+import { requireAdminApi } from "../../../../lib/auth";
 import {
   createBlog,
   getAllBlogsForAdmin,
   getAvailableBlogImages,
-} from "../../../lib/data-service";
+} from "../../../../lib/data-service";
 
 export async function GET() {
   const { errorResponse } = await requireAdminApi("blogs");
   if (errorResponse) return errorResponse;
 
   return Response.json({
-    blogs: getAllBlogsForAdmin(),
-    availableImages: getAvailableBlogImages(),
+    blogs: await getAllBlogsForAdmin(),
+    availableImages: await getAvailableBlogImages(),
   });
 }
 
@@ -28,7 +28,7 @@ export async function POST(request) {
   }
 
   try {
-    const blog = createBlog(payload);
+    const blog = await createBlog(payload);
     revalidatePath("/");
     revalidatePath("/blog");
     revalidatePath(`/blog/${blog.slug}`);

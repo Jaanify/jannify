@@ -43,13 +43,13 @@ export async function POST(request) {
   }
 
   // Always persist the query in the Admin Panel database
-  createContactQuery(submission);
+  await createContactQuery(submission);
 
   // Optionally forward via Resend if configured
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.CONTACT_FROM_EMAIL;
   if (apiKey && from) {
-    const content = getAllSiteContent();
+    const content = await getAllSiteContent();
     const recipients =
       content.contactSettings?.emails?.length > 0
         ? content.contactSettings.emails

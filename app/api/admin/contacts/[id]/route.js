@@ -1,16 +1,16 @@
-import { requireAdminApi } from "../../../../lib/auth";
+import { requireAdminApi } from "../../../../../lib/auth";
 import {
   deleteContactQuery,
   getContactQueryById,
   updateContactQuery,
-} from "../../../../lib/data-service";
+} from "../../../../../lib/data-service";
 
 export async function PATCH(request, { params }) {
   const { admin, errorResponse } = await requireAdminApi("contacts");
   if (errorResponse) return errorResponse;
 
   const { id } = await params;
-  const existing = getContactQueryById(id);
+  const existing = await getContactQueryById(id);
   if (!existing) {
     return Response.json({ error: "Contact query not found." }, { status: 404 });
   }
@@ -68,7 +68,7 @@ export async function PATCH(request, { params }) {
     patch.replyDelivery = emailDelivered ? "resend" : "saved_only";
   }
 
-  const updated = updateContactQuery(id, patch);
+  const updated = await updateContactQuery(id, patch);
   return Response.json({ query: updated, emailDelivered });
 }
 
@@ -77,7 +77,7 @@ export async function DELETE(_request, { params }) {
   if (errorResponse) return errorResponse;
 
   const { id } = await params;
-  const deleted = deleteContactQuery(id);
+  const deleted = await deleteContactQuery(id);
   if (!deleted) {
     return Response.json({ error: "Contact query not found." }, { status: 404 });
   }

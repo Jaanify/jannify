@@ -7,6 +7,6 @@ export const metadata = {
   description: "Get in touch with the Jaanify team. We would love to hear from you.",
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
   return <ContactPageContent idPrefix="contact-page" />;
 }

@@ -1,25 +1,25 @@
 import { revalidatePath } from "next/cache";
-import { requireAdminApi } from "../../../../lib/auth";
+import { requireAdminApi } from "../../../../../lib/auth";
 import {
   deleteBlog,
   getAvailableBlogImages,
   getBlogByIdForAdmin,
   updateBlog,
-} from "../../../../lib/data-service";
+} from "../../../../../lib/data-service";
 
 export async function GET(_request, { params }) {
   const { errorResponse } = await requireAdminApi("blogs");
   if (errorResponse) return errorResponse;
 
   const { id } = await params;
-  const blog = getBlogByIdForAdmin(id);
+  const blog = await getBlogByIdForAdmin(id);
   if (!blog) {
     return Response.json({ error: "Blog post not found." }, { status: 404 });
   }
 
   return Response.json({
     blog,
-    availableImages: getAvailableBlogImages(),
+    availableImages: await getAvailableBlogImages(),
   });
 }
 
@@ -28,7 +28,7 @@ export async function PATCH(request, { params }) {
   if (errorResponse) return errorResponse;
 
   const { id } = await params;
-  const existing = getBlogByIdForAdmin(id);
+  const existing = await getBlogByIdForAdmin(id);
   if (!existing) {
     return Response.json({ error: "Blog post not found." }, { status: 404 });
   }
@@ -41,7 +41,7 @@ export async function PATCH(request, { params }) {
   }
 
   try {
-    const blog = updateBlog(id, payload);
+    const blog = await updateBlog(id, payload);
     revalidatePath("/");
     revalidatePath("/blog");
     revalidatePath(`/blog/${existing.slug}`);
@@ -60,12 +60,12 @@ export async function DELETE(_request, { params }) {
   if (errorResponse) return errorResponse;
 
   const { id } = await params;
-  const existing = getBlogByIdForAdmin(id);
+  const existing = await getBlogByIdForAdmin(id);
   if (!existing) {
     return Response.json({ error: "Blog post not found." }, { status: 404 });
   }
 
-  deleteBlog(id);
+  await deleteBlog(id);
   revalidatePath("/");
   revalidatePath("/blog");
   revalidatePath(`/blog/${existing.slug}`);

@@ -1,4 +1,4 @@
-import { trackAnalyticsEvent } from "../../../lib/data-service";
+import { trackAnalyticsEvent } from "../../../../lib/data-service";
 
 export async function POST(request) {
   let payload;
@@ -13,7 +13,7 @@ export async function POST(request) {
     return Response.json({ ok: true });
   }
 
-  trackAnalyticsEvent({
+  await trackAnalyticsEvent({
     eventType: payload?.eventType === "blog_view" ? "blog_view" : "page_view",
     path: pagePath,
     slug: typeof payload?.slug === "string" ? payload.slug : null,

@@ -93,9 +93,9 @@ function renderFeatureIcon(iconName) {
   }
 }
 
-export default function HomePage() {
-  const content = getAllSiteContent();
-  const latestBlogs = getPublishedBlogs().slice(0, 3);
+export default async function HomePage() {
+  const content = await getAllSiteContent();
+  const latestBlogs = (await getPublishedBlogs()).slice(0, 3);
   const {
     hero,
     about,

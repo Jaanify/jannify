@@ -1,5 +1,5 @@
-import { requireAdminApi } from "../../../lib/auth";
-import { listContactQueries } from "../../../lib/data-service";
+import { requireAdminApi } from "../../../../lib/auth";
+import { listContactQueries } from "../../../../lib/data-service";
 
 export async function GET(request) {
   const { errorResponse } = await requireAdminApi("contacts");
@@ -9,11 +9,11 @@ export async function GET(request) {
   const status = searchParams.get("status") || "all";
   const search = searchParams.get("search") || "";
 
-  const allQueries = listContactQueries();
+  const allQueries = await listContactQueries();
   const filteredQueries =
     status === "all" && !search
       ? allQueries
-      : listContactQueries({ status, search });
+      : await listContactQueries({ status, search });
 
   const counts = {
     all: allQueries.length,

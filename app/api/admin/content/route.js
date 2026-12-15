@@ -1,15 +1,15 @@
 import { revalidatePath } from "next/cache";
-import { requireAdminApi } from "../../../lib/auth";
+import { requireAdminApi } from "../../../../lib/auth";
 import {
   getAllSiteContent,
   updateSiteContentSection,
-} from "../../../lib/data-service";
+} from "../../../../lib/data-service";
 
 export async function GET() {
   const { errorResponse } = await requireAdminApi("content");
   if (errorResponse) return errorResponse;
 
-  return Response.json({ content: getAllSiteContent() });
+  return Response.json({ content: await getAllSiteContent() });
 }
 
 export async function PUT(request) {
@@ -27,7 +27,7 @@ export async function PUT(request) {
   const data = payload?.data;
 
   try {
-    const updated = updateSiteContentSection(section, data, admin.email);
+    const updated = await updateSiteContentSection(section, data, admin.email);
     revalidatePath("/");
     revalidatePath("/contact");
     revalidatePath("/contact-us");

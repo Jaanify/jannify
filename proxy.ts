@@ -14,7 +14,16 @@ export function proxy(request) {
     }
   }
 
-  return NextResponse.next();
+  // Expose the current admin path to server layouts (e.g. /admin/login
+  // must render without the authenticated admin shell).
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-admin-pathname", pathname);
+
+  return NextResponse.next({
+    request: {
+      headers: requestHeaders,
+    },
+  });
 }
 
 export const config = {

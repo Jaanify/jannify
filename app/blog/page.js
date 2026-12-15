@@ -21,9 +21,9 @@ export const metadata = {
   },
 };
 
-export default function BlogIndexPage() {
-  const posts = getPublishedBlogs();
-  const { contactSettings } = getAllSiteContent();
+export default async function BlogIndexPage() {
+  const posts = await getPublishedBlogs();
+  const { contactSettings } = await getAllSiteContent();
   const categories = ["All stories", ...new Set(posts.map((post) => post.category))];
 
   const featuredPost = posts.find((post) => post.featured) || posts[0] || null;

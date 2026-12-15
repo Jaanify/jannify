@@ -1,5 +1,5 @@
-import { requireAdminApi } from "../../../../lib/auth";
-import { deleteAdminUser, updateAdminUser } from "../../../../lib/data-service";
+import { requireAdminApi } from "../../../../../lib/auth";
+import { deleteAdminUser, updateAdminUser } from "../../../../../lib/data-service";
 
 export async function PATCH(request, { params }) {
   const { admin, errorResponse } = await requireAdminApi("security");
@@ -14,7 +14,7 @@ export async function PATCH(request, { params }) {
   }
 
   try {
-    const user = updateAdminUser(id, payload || {}, admin.id);
+    const user = await updateAdminUser(id, payload || {}, admin.id);
     return Response.json({ user });
   } catch (error) {
     return Response.json(
@@ -30,7 +30,7 @@ export async function DELETE(_request, { params }) {
 
   const { id } = await params;
   try {
-    deleteAdminUser(id, admin.id);
+    await deleteAdminUser(id, admin.id);
     return Response.json({ ok: true });
   } catch (error) {
     return Response.json(

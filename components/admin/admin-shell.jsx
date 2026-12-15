@@ -62,7 +62,7 @@ const NAV_ITEMS = [
   {
     href: "/admin/security",
     label: "Security & Access",
-    permission: null,
+    permission: "security",
     icon: (
       <svg viewBox="0 0 24 24">
         <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
@@ -165,7 +165,7 @@ export default function AdminShell({ admin, children }) {
           </Link>
         </header>
 
-        <main className="adm-main">{children}</main>
+        <main>{children}</main>
       </div>
     </div>
   );

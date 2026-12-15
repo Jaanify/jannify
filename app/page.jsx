@@ -3,10 +3,25 @@ import Link from "next/link";
 import SiteFooter from "../components/site-footer";
 import SiteHeader from "../components/site-header";
 import ContactFormPanel from "../components/contact-form-panel";
-import { formatArticleDate, resolveBlogImageSrc } from "../lib/blog-utils";
 import { getAllSiteContent, getPublishedBlogs } from "../lib/data-service";
+import { pageMetadata } from "../lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export const metadata = pageMetadata({
+  title: "Jaanify — Bringing Hearts Closer, Together",
+  description:
+    "Jaanify is a private, trusted space to chat with friends, connect with your Partner and keep the moments that matter. Explore relationship advice and the Journal.",
+  path: "/",
+  type: "website",
+  tags: [
+    "Jaanify app",
+    "relationship app",
+    "chat with friends",
+    "couple communication",
+    "relationship advice",
+  ],
+});
 
 function renderFeatureIcon(iconName) {
   switch (iconName) {
@@ -116,9 +131,38 @@ export default async function HomePage() {
       : ["Hearts", "Couple", "Soul", "People"];
   const emails = contactSettings.emails || [];
 
+  const faqsList = Array.isArray(faqs?.items) ? faqs.items : [];
+  const faqJsonLd =
+    faqsList.length > 0
+      ? {
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          mainEntity: faqsList
+            .filter((f) => f?.question && (f?.answer || f?.answerText))
+            .slice(0, 10)
+            .map((f) => ({
+              "@type": "Question",
+              name: f.question,
+              acceptedAnswer: {
+                "@type": "Answer",
+                text: f.answer || f.answerText || "",
+              },
+            })),
+        }
+      : null;
+
   return (
     <div className="site">
       <SiteHeader />
+
+      {faqJsonLd && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(faqJsonLd).replace(/</g, "\\u003c"),
+          }}
+        />
+      )}
 
       <main>
         {/* HERO */}

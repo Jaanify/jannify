@@ -4,22 +4,25 @@ import BlogListingControls from "../../components/blog-listing-controls";
 import SiteFooter from "../../components/site-footer";
 import SiteHeader from "../../components/site-header";
 import { getAllSiteContent, getPublishedBlogs } from "../../lib/data-service";
+import { pageMetadata } from "../../lib/seo";
 
 export const dynamic = "force-dynamic";
 
-export const metadata = {
-  title: "The Jaanify Journal | Stories for Feeling Closer",
+export const metadata = pageMetadata({
+  title: "The Jaanify Journal — Relationship & Love Stories",
   description:
-    "Thoughtful stories on relationships, friendship, communication, and everyday connection from the Jaanify Journal.",
-  alternates: { canonical: "/blog" },
-  openGraph: {
-    title: "The Jaanify Journal | Stories for Feeling Closer",
-    description:
-      "Thoughtful stories on relationships, friendship, communication, and everyday connection.",
-    type: "website",
-    url: "/blog",
-  },
-};
+    "Read thoughtful Jaanify Journal stories on relationships, communication, friendship and everyday connection. Practical advice and stories for feeling closer.",
+  path: "/blog",
+  type: "website",
+  tags: [
+    "relationship advice",
+    "Jaanify Journal",
+    "communication",
+    "friendship",
+    "love stories",
+    "couples",
+  ],
+});
 
 export default async function BlogIndexPage() {
   const posts = await getPublishedBlogs();

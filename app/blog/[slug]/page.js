@@ -32,9 +32,11 @@ export async function generateMetadata({ params }) {
     authors: [{ name: post.authorName }],
     alternates: { canonical: articleUrl },
     openGraph: {
+      type: "article",
+      siteName: "Jaanify",
+      locale: "en_US",
       title: post.seoTitle,
       description: post.seoDescription,
-      type: "article",
       url: articleUrl,
       publishedTime: `${post.date}T09:00:00Z`,
       authors: [post.authorName],

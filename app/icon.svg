@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Jaanify">
+  <rect width="64" height="64" rx="16" fill="#fff0f5" />
+  <path
+    d="M32 50s-14-8.6-14-20a8 8 0 0 1 14-4.6A8 8 0 0 1 46 30c0 11.4-14 20-14 20z"
+    fill="#e75480"
+  />
+</svg>

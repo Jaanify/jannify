@@ -1,6 +1,15 @@
 import Link from "next/link";
 import BrandLink from "./brand-link";
 
+const toggleMenu = (open) => {
+  const nav = document.getElementById("nav");
+  const burger = document.getElementById("burger");
+  if (!nav || !burger) return;
+  nav.classList.toggle("open", open);
+  burger.setAttribute("aria-expanded", String(open));
+  burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+};
+
 const sectionLinks = [
   ["home", "Home"],
   ["about", "About"],
@@ -24,6 +33,11 @@ export default function SiteHeader({ isBlog = false, isSubpage = false }) {
           aria-label="Open menu"
           aria-expanded={false}
           aria-controls="nav"
+          onClick={(event) => {
+            event.stopPropagation();
+            const nav = document.getElementById("nav");
+            toggleMenu(!nav?.classList.contains("open"));
+          }}
         >
           <span />
         </button>

@@ -9,12 +9,13 @@ import {
 } from "../../../../lib/supabase-server";
 
 const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
+// SVG is intentionally NOT allowed: it can contain scripts and lead to stored
+// XSS when served inline. PNG/JPEG/WebP/GIF are raster and safe here.
 const ALLOWED_TYPES = new Map([
   ["image/png", "png"],
   ["image/jpeg", "jpg"],
   ["image/webp", "webp"],
   ["image/gif", "gif"],
-  ["image/svg+xml", "svg"],
 ]);
 
 export async function POST(request) {
@@ -52,9 +53,15 @@ export async function POST(request) {
   const originalBase = path.basename(file.name || "image", path.extname(file.name || ""));
   const safeName = `${Date.now()}-${slugifyText(originalBase) || "upload"}.${ext}`;
 
-  // Preferred (production/Vercel): Supabase Storage — persistent object
-  // storage. Falls back to the local filesystem only when the server-only
-  // SUPABASE_SERVICE_ROLE_KEY is not configured (local development).
+  // Production requires Supabase Storage for images (no writable local disk).
+  // Local filesystem fallback is allowed ONLY in development.
+  const isProduction = process.env.NODE_ENV === "production";
+  if (isProduction && !hasSupabaseServiceConfig()) {
+    return Response.json(
+      { error: "Image storage is not configured for production. Set Supabase storage credentials." },
+      { status: 501 },
+    );
+  }
   if (hasSupabaseServiceConfig()) {
     try {
       const supabase = getSupabaseAdmin();
@@ -74,7 +81,7 @@ export async function POST(request) {
         storage: "supabase",
       });
     } catch (error) {
-      console.error("Supabase Storage upload failed:", error);
+      console.error("Supabase Storage upload failed:", error.message);
       return Response.json(
         { error: "Image upload failed. Please try again." },
         { status: 502 },

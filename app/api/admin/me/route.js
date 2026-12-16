@@ -1,5 +1,9 @@
 import { getSupabaseAdmin } from "../../../../lib/supabase-admin";
-import { hashPassword, requireAdminApi, verifyPassword } from "../../../../lib/auth";
+import {
+  hashPassword,
+  requireAdminApi,
+  verifyPassword,
+} from "../../../../lib/auth";
 
 export async function GET() {
   const { admin, errorResponse } = await requireAdminApi();
@@ -65,6 +69,11 @@ export async function PATCH(request) {
       .update({ password_hash: hashPassword(newPassword) })
       .eq("id", admin.id);
     if (pwErr) return Response.json({ error: "Could not update password." }, { status: 400 });
+
+    // Revoke all existing sessions so a stolen session can't stay valid after
+    // a password change. The current user must sign in again. (The session
+    // cookie itself is ignored on the next request because its row is gone.)
+    await supabase.from("admin_sessions").delete().eq("user_id", admin.id);
   }
 
   const { data: updated, error: selErr } = await supabase

@@ -516,6 +516,18 @@ footer{background:var(--soft);border-top:1px solid var(--line)}
 }
 
 
+/* ===== Route loading skeleton ===== */
+.loading-skeleton{
+  min-height:60vh;display:grid;place-items:center;gap:12px;
+  font-size:.95rem;color:var(--muted,#6B6B76);position:relative;
+}
+.loading-spinner{
+  width:34px;height:34px;border-radius:50%;
+  border:3px solid #F0DCE5;border-top-color:#DB2670;
+  display:inline-block;animation:jaanify-spin .8s linear infinite;
+}
+@keyframes jaanify-spin{to{transform:rotate(360deg)}}
+
 /* ===== Legal pages (Terms & Privacy) ===== */
 .legal-page{background:var(--soft,#FFF8FA)}
 .legal-main{padding:56px 24px 72px;display:flex;justify-content:center}

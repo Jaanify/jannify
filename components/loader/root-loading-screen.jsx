@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import JaanifyLoader from "./index";
 
-const MINIMUM_VISIBLE_MS = 1400;
-const EXIT_DELAY_MS = 300;
+const MINIMUM_VISIBLE_MS = 900;
+const EXIT_DELAY_MS = 250;
 
 export default function RootLoadingScreen({
   minimumDelay = MINIMUM_VISIBLE_MS,
@@ -35,8 +35,7 @@ export default function RootLoadingScreen({
     const tick = (now) => {
       const elapsed = now - start;
       const eased = 1 - Math.pow(1 - Math.min(1, elapsed / minimumDelay), 3);
-      const target = Math.min(92, 8 + 84 * eased);
-      setProgress((current) => Math.max(current, target));
+      setProgress(Math.min(90, Math.round(8 + 82 * eased)));
 
       if (elapsed < minimumDelay) {
         rafId = requestAnimationFrame(tick);

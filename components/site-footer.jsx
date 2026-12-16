@@ -75,21 +75,17 @@ export default function SiteFooter({
               </li>
             </ul>
           </div>
-          <div>
-            <h4>Legal</h4>
-            <ul>
-              <li>
-                <button className="lnk" type="button" data-modal="privacy">
-                  Privacy Policy
-                </button>
-              </li>
-              <li>
-                <button className="lnk" type="button" data-modal="terms">
-                  Terms &amp; Conditions
-                </button>
-              </li>
-            </ul>
-          </div>
+            <div>
+              <h4>Legal</h4>
+              <ul>
+                <li>
+                  <Link href="/privacy-policy">Privacy Policy</Link>
+                </li>
+                <li>
+                  <Link href="/terms">Terms &amp; Conditions</Link>
+                </li>
+              </ul>
+            </div>
           <div>
             <h4>Contact</h4>
             <ul>

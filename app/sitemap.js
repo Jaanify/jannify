@@ -10,6 +10,8 @@ export default async function sitemap() {
     { url: new URL("/blog", base).toString(), lastModified: new Date(), changeFrequency: "weekly", priority: 0.9 },
     { url: new URL("/contact", base).toString(), changeFrequency: "monthly", priority: 0.5 },
     { url: new URL("/contact-us", base).toString(), changeFrequency: "monthly", priority: 0.4 },
+    { url: new URL("/terms", base).toString(), changeFrequency: "yearly", priority: 0.3 },
+    { url: new URL("/privacy-policy", base).toString(), changeFrequency: "yearly", priority: 0.3 },
   ];
 
   try {

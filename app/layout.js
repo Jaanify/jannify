@@ -1,6 +1,7 @@
 
 import "./globals.css";
 import AnalyticsTracker from "../components/analytics-tracker";
+import RootLoadingScreen from "../components/loader/root-loading-screen";
 import SiteInteractions from "../components/site-interactions";
 import SiteModal from "../components/site-modal";
 import {
@@ -93,6 +94,7 @@ export default function RootLayout({ children }) {
         />
       </head>
       <body>
+        <RootLoadingScreen />
         {children}
         <AnalyticsTracker />
         <SiteModal />

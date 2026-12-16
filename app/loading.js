@@ -1,8 +1,5 @@
+import RootLoadingScreen from "../components/loader/root-loading-screen";
+
 export default function Loading() {
-  return (
-    <div className="loading-skeleton" role="status" aria-label="Loading">
-      <span className="loading-spinner" aria-hidden="true" />
-      <span>Loading…</span>
-    </div>
-  );
+  return <RootLoadingScreen />;
 }

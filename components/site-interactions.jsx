@@ -192,11 +192,13 @@ export default function SiteInteractions() {
 
       if (event.target.closest("#prev")) {
         scrollSlides(-1);
+        pauseForManual(1600);
         return;
       }
 
       if (event.target.closest("#next")) {
         scrollSlides(1);
+        pauseForManual(1600);
         return;
       }
 
@@ -216,6 +218,8 @@ export default function SiteInteractions() {
       ) {
         event.preventDefault();
         scrollSlides(event.key === "ArrowRight" ? 1 : -1);
+        pauseForManual(1600);
+        return;
       }
       if (
         event.target instanceof Element &&
@@ -569,9 +573,14 @@ export default function SiteInteractions() {
         });
         let storyPaused = false;
         let storyLast = 0;
-        let scrollSpeed = 1;
+        let scrollSpeed = 2;
+        let manualPauseUntil = 0;
         const animateStories = (time) => {
-          if (!storyPaused && time - storyLast > 16) {
+          if (
+            !storyPaused &&
+            time - storyLast > 16 &&
+            time > manualPauseUntil
+          ) {
             storyLast = time;
             slider.scrollLeft += scrollSpeed;
             const midpoint = slider.scrollWidth / 2;
@@ -581,13 +590,23 @@ export default function SiteInteractions() {
         };
         const pauseStories = () => { storyPaused = true; };
         const resumeStories = () => { storyPaused = false; };
+        // After any manual interaction, let the user read before autoplay resumes.
+        const pauseForManual = (ms = 1200) => {
+          manualPauseUntil = Date.now() + ms;
+        };
         slider.classList.add("is-autoplaying");
         slider.addEventListener("mouseenter", pauseStories);
         slider.addEventListener("mouseleave", resumeStories);
         slider.addEventListener("focusin", pauseStories);
         slider.addEventListener("focusout", resumeStories);
         slider.addEventListener("touchstart", pauseStories, { passive: true });
-        slider.addEventListener("touchend", resumeStories, { passive: true });
+        slider.addEventListener("touchend", () => {
+          resumeStories();
+          pauseForManual(2500);
+        }, { passive: true });
+        slider.addEventListener("pointerdown", () => {
+          pauseForManual(1200);
+        }, { passive: true });
         sliderListeners.push(() => {
           slider.removeEventListener("mouseenter", pauseStories);
           slider.removeEventListener("mouseleave", resumeStories);
@@ -595,11 +614,20 @@ export default function SiteInteractions() {
           slider.removeEventListener("focusout", resumeStories);
           slider.removeEventListener("touchstart", pauseStories);
           slider.removeEventListener("touchend", resumeStories);
+          slider.removeEventListener("pointerdown", pauseForManual);
           slider.classList.remove("is-autoplaying");
         });
         storyFrame = window.requestAnimationFrame(animateStories);
       }
       scheduleScrollRefresh();
+      // Re-sync scroll triggers after bfcache restores or tab returns, so
+      // animations never stay "stuck" from a previous page load/state.
+      const refreshOnLifecycle = () => {
+        if (!isActive) return;
+        scheduleScrollRefresh();
+      };
+      window.addEventListener("pageshow", refreshOnLifecycle);
+      document.addEventListener("visibilitychange", refreshOnLifecycle);
       window.addEventListener("load", scheduleScrollRefresh, { once: true });
       pageScope.querySelectorAll("img").forEach((image) => {
         if (!image.complete) {
@@ -633,6 +661,8 @@ export default function SiteInteractions() {
       imageListeners.forEach((removeListener) => removeListener());
       clonedSlides.forEach((slide) => slide.remove());
       window.removeEventListener("load", scheduleScrollRefresh);
+      window.removeEventListener("pageshow", refreshOnLifecycle);
+      document.removeEventListener("visibilitychange", refreshOnLifecycle);
       context.revert();
       document.removeEventListener("click", handleClick);
       document.removeEventListener("keydown", handleKeyDown);

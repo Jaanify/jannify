@@ -132,6 +132,14 @@ export default function SiteInteractions() {
       });
     };
 
+    // Re-sync scroll triggers after bfcache restores or tab returns, so
+    // animations never stay "stuck" from a previous page load/state.
+    // Declared in the effect scope so both registration and cleanup can use it.
+    const refreshOnLifecycle = () => {
+      if (!isActive) return;
+      scheduleScrollRefresh();
+    };
+
     const handleClick = (event) => {
       if (!(event.target instanceof Element)) return;
 
@@ -620,12 +628,7 @@ export default function SiteInteractions() {
         storyFrame = window.requestAnimationFrame(animateStories);
       }
       scheduleScrollRefresh();
-      // Re-sync scroll triggers after bfcache restores or tab returns, so
-      // animations never stay "stuck" from a previous page load/state.
-      const refreshOnLifecycle = () => {
-        if (!isActive) return;
-        scheduleScrollRefresh();
-      };
+      // Re-sync scroll triggers after bfcache restores or tab returns.
       window.addEventListener("pageshow", refreshOnLifecycle);
       document.addEventListener("visibilitychange", refreshOnLifecycle);
       window.addEventListener("load", scheduleScrollRefresh, { once: true });

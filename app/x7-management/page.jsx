@@ -73,7 +73,7 @@ export default function AdminDashboardPage({ admin }) {
           <h1>Dashboard</h1>
           <p>Overview of your Jaanify website performance.</p>
         </div>
-        <Link className="adm-btn pri" href="/admin/blogs/new">
+        <Link className="adm-btn pri" href="/x7-management/blogs/new">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 5v14M5 12h14" />
           </svg>
@@ -135,7 +135,7 @@ export default function AdminDashboardPage({ admin }) {
         <section className="adm-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <h2>Contact Queries</h2>
-            <Link className="adm-btn sec sm" href="/admin/contacts">View all</Link>
+            <Link className="adm-btn sec sm" href="/x7-management/contacts">View all</Link>
           </div>
           <div style={{ display: "grid", gap: 12 }}>
             <div className="adm-kpi" style={{ padding: 16, display: "flex", gap: 16, alignItems: "center" }}>
@@ -173,7 +173,7 @@ export default function AdminDashboardPage({ admin }) {
         <section className="adm-card">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
             <h2>Top Performing Blogs</h2>
-            <Link className="adm-btn sec sm" href="/admin/blogs">View all</Link>
+            <Link className="adm-btn sec sm" href="/x7-management/blogs">View all</Link>
           </div>
           <div className="adm-table-wrap">
             <table className="adm-table">
@@ -220,27 +220,27 @@ export default function AdminDashboardPage({ admin }) {
         <section className="adm-card">
           <h2 style={{ marginBottom: 16 }}>Quick Actions</h2>
           <div style={{ display: "grid", gap: 12 }}>
-            <Link className="adm-btn pri" style={{ justifyContent: "flex-start" }} href="/admin/blogs/new">
+            <Link className="adm-btn pri" style={{ justifyContent: "flex-start" }} href="/x7-management/blogs/new">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 5v14M5 12h14" />
               </svg>
               Write New Blog Post
             </Link>
-            <Link className="adm-btn sec" style={{ justifyContent: "flex-start" }} href="/admin/contacts">
+            <Link className="adm-btn sec" style={{ justifyContent: "flex-start" }} href="/x7-management/contacts">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <rect x="3" y="5" width="18" height="14" rx="2" />
                 <path d="m3 7 9 6 9-6" />
               </svg>
               View Contact Queries
             </Link>
-            <Link className="adm-btn sec" style={{ justifyContent: "flex-start" }} href="/admin/content">
+            <Link className="adm-btn sec" style={{ justifyContent: "flex-start" }} href="/x7-management/content">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
               </svg>
               Edit Website Content
             </Link>
-            <Link className="adm-btn sec" style={{ justifyContent: "flex-start" }} href="/admin/security">
+            <Link className="adm-btn sec" style={{ justifyContent: "flex-start" }} href="/x7-management/security">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z" />
                 <path d="M9 12l2 2 4-4" />

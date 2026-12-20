@@ -5,9 +5,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Image from "next/image";
 
 function safeRedirect(raw) {
-  if (!raw) return "/admin";
-  if (raw.startsWith("/admin") && !raw.startsWith("//")) return raw;
-  return "/admin";
+  if (!raw) return "/x7-management";
+  if (raw.startsWith("/x7-management") && !raw.startsWith("//")) return raw;
+  return "/x7-management";
 }
 
 function LoginForm() {

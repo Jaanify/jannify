@@ -15,15 +15,15 @@ export const metadata = {
 export default async function AdminLayout({ children }) {
   const pathname = (await headers()).get("x-admin-pathname") || "";
 
-  // The login page lives under /admin but must render without auth/shell.
-  if (pathname === "/admin/login") {
+  // The login page lives under /x7-management but must render without auth/shell.
+  if (pathname === "/x7-management/login") {
     return <div className="adm-root">{children}</div>;
   }
 
   const admin = await getCurrentAdmin();
 
   if (!admin) {
-    redirect("/admin/login");
+    redirect("/x7-management/login");
   }
 
   return (

@@ -40,7 +40,7 @@ const navigationSections = [
 
 export default function SiteInteractions() {
   useEffect(() => {
-    if (window.location.pathname.startsWith("/admin")) {
+    if (window.location.pathname.startsWith("/x7-management") || window.location.pathname.startsWith("/admin")) {
       return undefined;
     }
     const pageScope = document.querySelector(".site") ?? document.body;

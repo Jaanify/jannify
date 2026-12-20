@@ -25,7 +25,7 @@ export default function AnalyticsTracker() {
   const lastTrackedRef = useRef("");
 
   useEffect(() => {
-    if (!pathname || pathname.startsWith("/admin")) return;
+    if (!pathname || pathname.startsWith("/x7-management") || pathname.startsWith("/admin")) return;
     if (lastTrackedRef.current === pathname) return;
     lastTrackedRef.current = pathname;
 

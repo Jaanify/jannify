@@ -9,7 +9,7 @@ export default function robots() {
         userAgent: "*",
         allow: "/",
         // Admin panel should never be indexed or crawled.
-        disallow: ["/admin", "/api/"],
+        disallow: ["/x7-management", "/admin", "/api/"],
       },
     ],
     sitemap: new URL("/sitemap.xml", base).toString(),

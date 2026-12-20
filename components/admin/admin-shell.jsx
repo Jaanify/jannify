@@ -13,7 +13,7 @@ const ROLE_NAMES = {
 
 const NAV_ITEMS = [
   {
-    href: "/admin",
+    href: "/x7-management",
     label: "Dashboard",
     permission: "dashboard",
     exact: true,
@@ -27,7 +27,7 @@ const NAV_ITEMS = [
     ),
   },
   {
-    href: "/admin/blogs",
+    href: "/x7-management/blogs",
     label: "Blog Management",
     permission: "blogs",
     icon: (
@@ -38,7 +38,7 @@ const NAV_ITEMS = [
     ),
   },
   {
-    href: "/admin/contacts",
+    href: "/x7-management/contacts",
     label: "Contact Queries",
     permission: "contacts",
     icon: (
@@ -49,7 +49,7 @@ const NAV_ITEMS = [
     ),
   },
   {
-    href: "/admin/content",
+    href: "/x7-management/content",
     label: "Website Content",
     permission: "content",
     icon: (
@@ -60,7 +60,7 @@ const NAV_ITEMS = [
     ),
   },
   {
-    href: "/admin/security",
+    href: "/x7-management/security",
     label: "Security & Access",
     permission: "security",
     icon: (
@@ -87,7 +87,7 @@ export default function AdminShell({ admin, children }) {
     try {
       await fetch("/api/admin/logout", { method: "POST" });
     } finally {
-      router.push("/admin/login");
+      router.push("/x7-management/login");
       router.refresh();
     }
   }
@@ -100,7 +100,7 @@ export default function AdminShell({ admin, children }) {
       />
 
       <aside className={`adm-sidebar${drawerOpen ? " is-open" : ""}`}>
-        <Link className="adm-brand" href="/admin" onClick={() => setDrawerOpen(false)}>
+        <Link className="adm-brand" href="/x7-management" onClick={() => setDrawerOpen(false)}>
           <Image src="/jaanify-logo.png" width={40} height={40} alt="Jaanify" unoptimized />
           <div>
             <strong>Jaanify</strong>

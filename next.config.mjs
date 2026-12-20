@@ -27,7 +27,7 @@ const nextConfig = {
         ],
       },
       {
-        source: "/admin/:path*",
+        source: "/x7-management/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
           { key: "X-Frame-Options", value: "DENY" },

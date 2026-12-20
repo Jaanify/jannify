@@ -35,7 +35,7 @@ export async function POST(request) {
   if (!pagePath) {
     return jsonError("Invalid path.", 400);
   }
-  if (pagePath.startsWith("/admin") || pagePath.startsWith("/api/")) {
+  if (pagePath.startsWith("/x7-management") || pagePath.startsWith("/admin") || pagePath.startsWith("/api/")) {
     return Response.json({ ok: true });
   }
 
